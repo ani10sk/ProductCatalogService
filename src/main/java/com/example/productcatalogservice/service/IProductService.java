@@ -12,7 +12,7 @@ public interface IProductService {
 
     Product createProduct(Product product);
 
-    Product replaceProduct(Product product);
+    Product replaceProduct(Long id, Product product);
 
     void deleteProductById(Long id);
 }
