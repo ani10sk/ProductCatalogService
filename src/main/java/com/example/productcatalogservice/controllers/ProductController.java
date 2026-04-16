@@ -1,31 +1,36 @@
 package com.example.productcatalogservice.controllers;
 
+import com.example.productcatalogservice.dtos.CategoryDTO;
 import com.example.productcatalogservice.dtos.ProductDTO;
 import com.example.productcatalogservice.models.Category;
 import com.example.productcatalogservice.models.Product;
+import com.example.productcatalogservice.models.Status;
 import com.example.productcatalogservice.service.IProductService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 @RestController
 @RequestMapping("/products")
 public class ProductController {
     @Autowired
+    @Qualifier("storageProductService")
     private IProductService productService;
 
     @GetMapping
-    public List<Product> getAllProducts() {
-        Product product1 = new Product();
-        product1.setId(1L);
-        product1.setTitle("Apple IPhone");
-        List<Product> products = new ArrayList<>();
-        products.add(product1);
-        return products;
+    public ResponseEntity<List<ProductDTO>> getAllProducts() {
+        List<Product> products = productService.getAllProducts();
+        List<ProductDTO> productDTOs = new ArrayList<>();
+        for (Product product : products) {
+            productDTOs.add(from(product));
+        }
+        return new ResponseEntity<>(productDTOs, HttpStatus.OK);
     }
 
     @GetMapping("{id}")
@@ -44,7 +49,8 @@ public class ProductController {
 
     @PostMapping
     public ProductDTO addProduct(@RequestBody ProductDTO productDTO) {
-        return productDTO;
+        Product product = productService.createProduct(from(productDTO));
+        return from(product);
     }
 
     @PutMapping("{id}")
@@ -52,6 +58,11 @@ public class ProductController {
         Product product = from(productDTO);
         Product responseProduct = productService.replaceProduct(productId, product);
         return from(responseProduct);
+    }
+
+    @DeleteMapping("{id}")
+    public void deleteProduct(@PathVariable("id") Long productId) {
+        productService.deleteProductById(productId);
     }
 
     private Product from(ProductDTO productDTO) {
@@ -63,7 +74,9 @@ public class ProductController {
         product.setImageUrl(productDTO.getImageUrl());
         if (productDTO.getCategory() != null) {
             Category category = new Category();
-            category.setTitle(productDTO.getCategory());
+            category.setId(productDTO.getCategory().getId());
+            category.setTitle(productDTO.getCategory().getTitle());
+            category.setDescription(productDTO.getCategory().getDescription());
             product.setCategory(category);
         }
         return product;
@@ -77,7 +90,11 @@ public class ProductController {
         productDTO.setDescription(product.getDescription());
         productDTO.setImageUrl(product.getImageUrl());
         if (product.getCategory() != null) {
-            productDTO.setCategory(product.getCategory().getTitle());
+            CategoryDTO categoryDTO = new CategoryDTO();
+            categoryDTO.setTitle(product.getCategory().getTitle());
+            categoryDTO.setId(product.getCategory().getId());
+            categoryDTO.setDescription(product.getCategory().getDescription());
+            productDTO.setCategory(categoryDTO);
         };
         return productDTO;
     }

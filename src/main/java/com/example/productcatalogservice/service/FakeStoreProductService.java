@@ -1,7 +1,6 @@
 package com.example.productcatalogservice.service;
 
 import com.example.productcatalogservice.dtos.FakeStoreProductDTO;
-import com.example.productcatalogservice.dtos.ProductDTO;
 import com.example.productcatalogservice.models.Category;
 import com.example.productcatalogservice.models.Product;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +18,7 @@ import org.springframework.web.client.RestTemplate;
 import java.util.List;
 
 @Service
-public class ProductService implements IProductService{
+public class FakeStoreProductService implements IProductService{
     @Autowired
     private RestTemplateBuilder builder;
 
