@@ -20,7 +20,7 @@ import java.util.List;
 @RequestMapping("/products")
 public class ProductController {
     @Autowired
-    @Qualifier("storageProductService")
+//    @Qualifier("storageProductService")
     private IProductService productService;
 
     @GetMapping
@@ -75,6 +75,8 @@ public class ProductController {
         if (productDTO.getCategory() != null) {
             Category category = new Category();
             category.setId(productDTO.getCategory().getId());
+            category.setCreatedAt(new Date());
+            category.setLastUpdatedAt(new Date());
             category.setTitle(productDTO.getCategory().getTitle());
             category.setDescription(productDTO.getCategory().getDescription());
             product.setCategory(category);
